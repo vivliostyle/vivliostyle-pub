@@ -15,26 +15,9 @@ import {PreviewSourceContextProvider} from '@middlewares/contexts/usePreviewSour
 
 import {ProjectExplorer} from '@components/ProjectExplorer';
 import {MenuBar} from '@components/MenuBar';
-import {useLogContext} from '@middlewares/contexts/useLogContext';
 import {LogView} from '@components/LogView';
 import {Footer} from '@components/Footer';
 import {CurrentThemeContextProvider} from '@middlewares/contexts/useCurrentThemeContext';
-import {getFunctions, httpsCallable} from 'firebase/functions';
-import {doc, onSnapshot} from 'firebase/firestore';
-import {db} from '@services/firebase';
-import { t } from 'i18next';
-import {Theme} from 'theme-manager';
-
-interface BuildRecord {
-  url: string | null;
-  signedUrl: string | null;
-  repo: {
-    owner: string;
-    repo: string;
-    stylesheet: string;
-  };
-}
-
 
 /**
  * メインコンポーネント
@@ -43,7 +26,6 @@ interface BuildRecord {
 const GitHubOwnerRepo = () => {
   const router = useRouter();
 
-  const log = useLogContext();
   const app = useAppContext();
 
   const [isExplorerVisible, setExplorerVisible] = useState<boolean>(true);
@@ -82,31 +64,9 @@ const GitHubOwnerRepo = () => {
   // const [session, setSession] =
   //   useState<DocumentReference<DocumentData> | null>(null);
 
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [buildID, setBuildID] = useState<string | null>(null);
   // const toast = useToast();
   const setWarnDialog = useWarnBeforeLeaving();
   const [isPresentationMode, setPresentationMode] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (!buildID || !app.state.user) return;
-    const unsubscribe = onSnapshot(doc(db, `users/${app.state.user.uid}/builds/${buildID}`), (doc) => {
-      const {signedUrl} = doc.data() as BuildRecord;
-      if (!signedUrl) return;
-      unsubscribe();
-      setIsProcessing(false);
-      log.success(
-        <UI.Text>
-          {t('以下のリンクをクリックして表示してください')}
-          <UI.Link href={signedUrl} isExternal textDecoration={'underline'}>
-            View PDF
-          </UI.Link>
-        </UI.Text>,
-        5000,
-      );
-      setBuildID(null);
-    });
-  }, [buildID, app.state.user]);
 
   // set text
   // useEffect(() => {
@@ -155,26 +115,6 @@ const GitHubOwnerRepo = () => {
     [setWarnDialog],
   );
 
-  const onBuildPDFButtonClicked = useCallback((theme: Theme | null, httpMode: boolean, branch: string | null) => {
-    setIsProcessing(true);
-    const functions = getFunctions();
-    const buildPDF = httpsCallable(functions, 'buildPDF');
-    const themeName =
-      theme &&
-      theme.name !== 'plain-theme' &&
-      theme.name !== 'vivliostyle-custom-theme'
-        ? theme.name
-        : '';
-    buildPDF({owner, repo, themeName, httpMode, branch: branch ?? ''}).then((result: any) => {
-      console.log('buildPDF function', result);
-      const buildID = result.data.buildID;
-      setBuildID(buildID);
-      log.info(t('ビルドを開始しました'), 5000);
-    }).catch((err: any) => {
-      log.error(err.message, 9000);
-    });
-  }, [])
-
   const onLogging = (num: number) => {
     console.log('onLogging', num);
     // TODO: ログが追加されたらLogViewを表示する。 手動で大きさを変えたあとでも対応できるようにする。
@@ -189,11 +129,9 @@ const GitHubOwnerRepo = () => {
               <UI.Box height={'calc(100vh - 4rem)'}>
                 {/* Wrapper  サイズ固定*/}
                 <MenuBar
-                  isProcessing={isProcessing}
                   isPresentationMode={isPresentationMode}
                   setPresentationMode={setPresentationMode}
                   setWarnDialog={setWarnDialog}
-                  onBuildPDFButtonClicked={onBuildPDFButtonClicked}
                   isEditorVisible={isEditorVisible}
                   onToggleEditor={(f: boolean) => {
                     setEditorVisible(f);
