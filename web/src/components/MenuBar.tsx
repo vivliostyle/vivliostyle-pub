@@ -20,17 +20,14 @@ import {CustomTheme} from '@middlewares/themes/CustomTheme';
 import {PlainTheme} from '@middlewares/themes/PlainTheme';
 
 interface MenuBarState {
-  isProcessing: boolean;
   isPresentationMode: boolean;
 
 }
 
 export function MenuBar({
-  isProcessing,
   isPresentationMode,
   setPresentationMode,
   setWarnDialog,
-  onBuildPDFButtonClicked,
   isExplorerVisible,
   onToggleExplorer,
   isEditorVisible,
@@ -41,11 +38,9 @@ export function MenuBar({
   setAutoReload,
   onReload,
 }: {
-  isProcessing: boolean;
   isPresentationMode: boolean;
   setPresentationMode: Dispatch<React.SetStateAction<boolean>>;
   setWarnDialog: Dispatch<React.SetStateAction<boolean>>;
-  onBuildPDFButtonClicked: (theme: Theme | null, httpMode: boolean, branch: string | null) => void;
   isExplorerVisible: boolean;
   onToggleExplorer: (f: boolean) => void;
   isEditorVisible: boolean;
@@ -106,10 +101,6 @@ export function MenuBar({
     [currentTheme],
   );
 
-  const onBuildPDFButtonClickedInternal = useCallback(() => {
-    onBuildPDFButtonClicked(currentTheme.state?.theme, true, repository.state.branch)
-  }, [currentTheme]);
-
   return (
     <UI.Flex w="100%" h={'3rem'} px={8} justify="space-between" align="center">
       <UI.Flex align="center">
@@ -124,7 +115,6 @@ export function MenuBar({
         )}
       </UI.Flex>
       <UI.Flex align="center">
-        {isProcessing && <UI.Spinner style={{marginRight: '10px'}} />}
         <UI.ButtonGroup>
           <UI.Button
             title="Project Explorer Visiblity"
@@ -225,10 +215,6 @@ export function MenuBar({
                 title="Upload Image"
                 accept="image/*"
               />
-            </UI.MenuGroup>
-            <UI.MenuDivider />
-            <UI.MenuGroup title="Export">
-              <UI.MenuItem onClick={onBuildPDFButtonClickedInternal}>PDF</UI.MenuItem>
             </UI.MenuGroup>
             <UI.MenuDivider />
             <UI.MenuGroup title="Help">
