@@ -1,1 +1,0 @@
-export {webhookHandler} from './webhookHandler';

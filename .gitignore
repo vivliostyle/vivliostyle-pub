@@ -5,7 +5,6 @@
 *.pem
 service-account*.json
 .runtimeconfig.json
-/functions/emulator_data
 
 
 # Created by https://www.gitignore.io/api/node
